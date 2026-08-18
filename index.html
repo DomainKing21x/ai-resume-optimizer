@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
+<meta name="theme-color" content="#0b0f1a" />
+<meta name="color-scheme" content="dark light" />
+<meta
+  name="description"
+  content="Nexus — the mobile hub for the AI Resume Optimizer. Upload a resume, tailor it to a job, generate cover letters, and track applications from anywhere."
+/>
+<title>Nexus · AI Resume Optimizer</title>
+
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%236366f1'/><path d='M18 44V20h6l16 18V20h6v24h-6L24 26v18z' fill='white'/></svg>" />
+
+<style>
+  :root {
+    --bg-0: #0b0f1a;
+    --bg-1: #10162a;
+    --bg-2: #151d36;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text: #eef1f8;
+    --text-dim: #a3adc7;
+    --text-mute: #7b86a3;
+    --brand: #6366f1;
+    --brand-2: #22d3ee;
+    --accent: #f472b6;
+    --success: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg-0: #f6f7fb;
+      --bg-1: #ffffff;
+      --bg-2: #eef1f8;
+      --card: rgba(15, 23, 42, 0.03);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-dim: #475569;
+      --text-mute: #64748b;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, "Noto Sans", sans-serif,
+      "Apple Color Emoji", "Segoe UI Emoji";
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(99, 102, 241, 0.25), transparent 60%),
+      radial-gradient(900px 500px at -10% 20%, rgba(34, 211, 238, 0.18), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-2));
+    background-attachment: fixed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    padding-bottom: calc(88px + var(--safe-bot));
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- App Bar ---------- */
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: calc(var(--safe-top) + 10px) 16px 10px;
+    background: linear-gradient(180deg, rgba(11, 15, 26, 0.85), rgba(11, 15, 26, 0.55) 70%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (prefers-color-scheme: light) {
+    .appbar {
+      background: linear-gradient(180deg, rgba(246, 247, 251, 0.9), rgba(246, 247, 251, 0.6) 70%, transparent);
+    }
+  }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    display: grid; place-items: center;
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .brand {
+    display: flex; flex-direction: column; line-height: 1.1;
+  }
+  .brand .name { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 11px; color: var(--text-mute); }
+  .spacer { flex: 1; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  /* ---------- Container ---------- */
+  main { padding: 8px 16px 24px; max-width: 720px; margin: 0 auto; }
+  .h1 {
+    font-size: 26px;
+    line-height: 1.15;
+    margin: 10px 0 6px;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .h1 .grad {
+    background: linear-gradient(90deg, var(--brand), var(--brand-2) 60%, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+
+  /* ---------- Hero card ---------- */
+  .hero {
+    position: relative;
+    padding: 18px;
+    border-radius: var(--radius);
+    background:
+      linear-gradient(140deg, rgba(99, 102, 241, 0.28), rgba(34, 211, 238, 0.16) 60%, rgba(244, 114, 182, 0.14));
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: -40% -20% auto auto;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,255,255,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .hero h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .hero p { margin: 0 0 14px; color: var(--text-dim); font-size: 14px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    padding: 12px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    transition: transform .1s ease, box-shadow .2s ease, background .2s ease;
+    min-height: 44px;
+  }
+  .btn:active { transform: translateY(1px) scale(0.99); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    color: white;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+  }
+  .btn.ghost {
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    border-color: var(--card-border);
+  }
+  @media (prefers-color-scheme: light) {
+    .btn.ghost { background: rgba(15, 23, 42, 0.04); }
+  }
+
+  /* ---------- Section headings ---------- */
+  .section-title {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 22px 4px 10px;
+  }
+  .section-title h3 { margin: 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mute); }
+  .section-title a { font-size: 13px; color: var(--brand-2); }
+
+  /* ---------- Feature grid ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .tile {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    min-height: 116px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .12s ease, background .2s ease, border-color .2s ease;
+  }
+  .tile:active { transform: scale(0.98); }
+  .tile .icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(99, 102, 241, 0.18);
+    color: #c7d2fe;
+  }
+  .tile.cyan .icon  { background: rgba(34, 211, 238, 0.18); color: #a5f3fc; }
+  .tile.pink .icon  { background: rgba(244, 114, 182, 0.18); color: #fbcfe8; }
+  .tile.green .icon { background: rgba(52, 211, 153, 0.18); color: #a7f3d0; }
+  .tile.amber .icon { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+  .tile.red .icon   { background: rgba(248, 113, 113, 0.18); color: #fecaca; }
+  .tile .icon svg { width: 20px; height: 20px; }
+  .tile .title { font-weight: 700; font-size: 15px; }
+  .tile .desc  { font-size: 12.5px; color: var(--text-dim); }
+
+  /* ---------- Activity list ---------- */
+  .list {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .row:last-child { border-bottom: 0; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(99,102,241,0.18); color: #c7d2fe;
+    flex: 0 0 auto;
+  }
+  .avatar svg { width: 18px; height: 18px; }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .meta .t { font-weight: 600; font-size: 14px; }
+  .row .meta .s { color: var(--text-mute); font-size: 12px; }
+  .badge {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(52,211,153,0.25);
+    white-space: nowrap;
+  }
+  .badge.warn { background: rgba(251,191,36,0.15); color: #fcd34d; border-color: rgba(251,191,36,0.25); }
+  .badge.info { background: rgba(34,211,238,0.15); color: #67e8f9; border-color: rgba(34,211,238,0.25); }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: left;
+  }
+  .stat .n { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .stat .k { font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ---------- Bottom nav ---------- */
+  .tabbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    padding: 8px 12px calc(8px + var(--safe-bot));
+    background: linear-gradient(180deg, transparent, rgba(11,15,26,0.85) 30%);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+  }
+  @media (prefers-color-scheme: light) {
+    .tabbar { background: linear-gradient(180deg, transparent, rgba(246,247,251,0.9) 30%); }
+  }
+  .tabbar-inner {
+    max-width: 560px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 6px;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 999px;
+    color: var(--text-mute);
+    font-size: 11px;
+    cursor: pointer;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+  }
+  .tab svg { width: 20px; height: 20px; }
+  .tab.active {
+    color: white;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 6px 16px rgba(99,102,241,0.35);
+  }
+  @media (prefers-color-scheme: light) {
+    .tab.active { color: white; }
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(96px + var(--safe-bot));
+    background: rgba(20, 24, 40, 0.95);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 40;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+
+  .foot {
+    text-align: center;
+    color: var(--text-mute);
+    font-size: 11px;
+    margin-top: 18px;
+  }
+
+  /* Reduce motion */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar" role="banner">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V4h3l10 12V4h3v16h-3L7 8v12z"/>
+    </svg>
+  </div>
+  <div class="brand">
+    <span class="name">Nexus</span>
+    <span class="sub">AI Resume Optimizer</span>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" aria-label="Search" data-toast="Search coming soon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  </button>
+  <button class="icon-btn" aria-label="Profile" data-toast="Signed in as you">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+  </button>
+</header>
+
+<main>
+  <h1 class="h1">Your <span class="grad">Nexus</span>.<br/>Tailor your resume in minutes.</h1>
+  <p class="lede">Everything you need to land your next role — from anywhere, right on your phone.</p>
+
+  <section class="hero" aria-label="Quick start">
+    <h2>Pick up where you left off</h2>
+    <p>Draft: “Senior Product Engineer · Stripe” — tailored score 82%.</p>
+    <div class="hero-actions">
+      <button class="btn primary" data-toast="Resuming your draft…">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+        Resume draft
+      </button>
+      <button class="btn ghost" data-toast="Opening new tailor flow…">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        New tailor
+      </button>
+    </div>
+  </section>
+
+  <section aria-label="Stats" class="stats">
+    <div class="stat"><div class="n">12</div><div class="k">Resumes</div></div>
+    <div class="stat"><div class="n">37</div><div class="k">Applications</div></div>
+    <div class="stat"><div class="n">86%</div><div class="k">Avg. match</div></div>
+  </section>
+
+  <div class="section-title">
+    <h3>Tools</h3>
+    <a href="#" data-toast="All tools view soon">See all</a>
+  </div>
+
+  <section class="grid" aria-label="Tools">
+    <button class="tile" data-toast="Uploading resume…">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>
+      </div>
+      <div class="title">Upload resume</div>
+      <div class="desc">PDF, DOCX, or paste text.</div>
+    </button>
+
+    <button class="tile cyan" data-toast="Paste a job URL to tailor">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>
+      </div>
+      <div class="title">Tailor to job</div>
+      <div class="desc">Paste a URL or JD.</div>
+    </button>
+
+    <button class="tile pink" data-toast="Generating cover letter…">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 8 8 5 8-5"/></svg>
+      </div>
+      <div class="title">Cover letter</div>
+      <div class="desc">One-tap draft.</div>
+    </button>
+
+    <button class="tile green" data-toast="Scoring ATS compatibility…">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div class="title">ATS check</div>
+      <div class="desc">Beat the bots.</div>
+    </button>
+
+    <button class="tile amber" data-toast="Opening keyword analyzer…">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+      </div>
+      <div class="title">Keywords</div>
+      <div class="desc">Match the JD.</div>
+    </button>
+
+    <button class="tile red" data-toast="Loading tracker…">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+      </div>
+      <div class="title">Tracker</div>
+      <div class="desc">Pipeline &amp; status.</div>
+    </button>
+  </section>
+
+  <div class="section-title">
+    <h3>Recent activity</h3>
+    <a href="#" data-toast="Full activity coming soon">History</a>
+  </div>
+
+  <section class="list" aria-label="Recent activity">
+    <div class="row">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+      </div>
+      <div class="meta">
+        <div class="t">Senior PM · Notion</div>
+        <div class="s">Tailored · 2h ago</div>
+      </div>
+      <span class="badge">92% match</span>
+    </div>
+    <div class="row">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 8 8 5 8-5"/></svg>
+      </div>
+      <div class="meta">
+        <div class="t">Cover letter · Figma</div>
+        <div class="s">Draft · yesterday</div>
+      </div>
+      <span class="badge info">Draft</span>
+    </div>
+    <div class="row">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6z"/></svg>
+      </div>
+      <div class="meta">
+        <div class="t">ATS scan · base resume</div>
+        <div class="s">Needs 3 fixes · 3d ago</div>
+      </div>
+      <span class="badge warn">Action</span>
+    </div>
+  </section>
+
+  <p class="foot">Nexus · v0.1 · works offline · mobile-first</p>
+</main>
+
+<nav class="tabbar" role="navigation" aria-label="Primary">
+  <div class="tabbar-inner">
+    <button class="tab active" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Home
+    </button>
+    <button class="tab" data-tab="tailor" data-toast="Tailor tab coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20l9-9-5-5-9 9v5z"/><path d="M14 6l4 4"/></svg>
+      Tailor
+    </button>
+    <button class="tab" data-tab="new" data-toast="New draft">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      New
+    </button>
+    <button class="tab" data-tab="jobs" data-toast="Jobs tab coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      Jobs
+    </button>
+    <button class="tab" data-tab="me" data-toast="Profile coming soon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+      Me
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  (function () {
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+    }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-toast]');
+      if (t) {
+        const msg = t.getAttribute('data-toast');
+        if (msg) toast(msg);
+      }
+      const tab = e.target.closest('.tab');
+      if (tab) {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        tab.classList.add('active');
+      }
+    });
+
+    if ('vibrate' in navigator) {
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.btn, .tile, .tab, .icon-btn')) navigator.vibrate?.(8);
+      });
+    }
+  })();
+</script>
+</body>
+</html>
